@@ -13,12 +13,52 @@ import {
 } from '@vben/plugins/vxe-table';
 import { get, isFunction, isString } from '@vben/utils';
 
-import { objectOmit } from '@vueuse/core';
 import { ElButton, ElImage, ElMessageBox, ElSwitch, ElTag } from 'element-plus';
 
 import { $t } from '#/locales';
 
 import { useVbenForm } from './form';
+
+function getTagStyle(color?: string) {
+  switch (color) {
+    case 'danger':
+    case 'error': {
+      return {
+        backgroundColor: 'var(--el-color-danger-light-9)',
+        borderColor: 'var(--el-color-danger-light-5)',
+        color: 'var(--el-color-danger)',
+      };
+    }
+    case 'success': {
+      return {
+        backgroundColor: 'var(--el-color-success-light-9)',
+        borderColor: 'var(--el-color-success-light-5)',
+        color: 'var(--el-color-success)',
+      };
+    }
+    case 'warning': {
+      return {
+        backgroundColor: 'var(--el-color-warning-light-9)',
+        borderColor: 'var(--el-color-warning-light-5)',
+        color: 'var(--el-color-warning)',
+      };
+    }
+    case 'processing': {
+      return {
+        backgroundColor: 'var(--el-color-primary-light-9)',
+        borderColor: 'var(--el-color-primary-light-5)',
+        color: 'var(--el-color-primary)',
+      };
+    }
+    default: {
+      return {
+        backgroundColor: 'var(--el-fill-color-light)',
+        borderColor: 'var(--el-border-color-light)',
+        color: 'var(--el-text-color-regular)',
+      };
+    }
+  }
+}
 
 setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
@@ -82,23 +122,20 @@ setupVbenVxeTable({
           { color: 'danger', label: $t('common.disabled'), value: 0 },
         ];
         const tagItem = tagOptions.find((item) => item.value === value);
+        const { color: _color, label: _label, ...tagProps } = tagItem ?? {};
         return h(
           ElTag,
           {
             ...props,
-            ...(tagItem?.color
-              ? {
-                  style: {
-                    backgroundColor:
-                      tagItem.color === 'danger' ? 'var(--el-color-danger)' : undefined,
-                    borderColor:
-                      tagItem.color === 'danger' ? 'var(--el-color-danger)' : undefined,
-                    color: '#fff',
-                  },
-                  type: tagItem.color === 'success' ? 'success' : undefined,
-                }
-              : {}),
-            ...objectOmit(tagItem ?? {}, ['color', 'label']),
+            effect: 'light',
+            round: true,
+            size: 'default',
+            style: {
+              fontWeight: 500,
+              minWidth: '54px',
+              ...getTagStyle(tagItem?.color),
+            },
+            ...tagProps,
           },
           { default: () => tagItem?.label ?? value },
         );
@@ -182,12 +219,24 @@ setupVbenVxeTable({
           .filter((opt) => opt.show !== false);
 
         function renderBtn(opt: Recordable<any>) {
+          const mergedProps: Recordable<any> = {
+            ...props,
+            ...opt,
+            link: true,
+            type: opt.danger && !opt.type ? 'danger' : opt.type,
+            style: {
+              fontWeight: 500,
+              paddingLeft: '0',
+              paddingRight: '0',
+            },
+          };
+          const { code: _code, icon: _icon, show: _show, text: _text, ...buttonProps } =
+            mergedProps;
+
           return h(
             ElButton,
             {
-              ...opt,
-              ...props,
-              link: true,
+              ...buttonProps,
               onClick:
                 opt.code === 'delete'
                   ? async () => {
@@ -231,7 +280,7 @@ setupVbenVxeTable({
         return h(
           'div',
           {
-            class: 'flex table-operations',
+            class: 'flex gap-2 table-operations',
             style: { justifyContent: align },
           },
           operations.map(renderBtn),
