@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@vben/tsconfig/web-app.json",
+  "compilerOptions": {
+    "paths": {
+      "#/*": ["./src/*"],
+      "ant-design-vue": ["./src/compat/antdv/index.ts"],
+      "ant-design-vue/es/*": ["./src/compat/antdv/types.ts"],
+      "@vben-core/menu-ui": ["../../packages/@core/ui-kit/menu-ui/src/index.ts"],
+      "@vben-core/shadcn-ui": ["../../packages/@core/ui-kit/shadcn-ui/src/index.ts"]
+    }
+  },
+  "references": [{ "path": "./tsconfig.node.json" }],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+}
