@@ -241,7 +241,7 @@ catalogs:
       specifier: ^7.1.0
       version: 7.2.0
     globals:
-      specifier: ^17.4.0
+      specifier: ^17.6.0
       version: 17.6.0
     h3:
       specifier: ^1.15.6
